@@ -1,0 +1,38 @@
+name: "{{NAME}}-quality"
+model_under_test: gpt-4
+judge_model: gpt-4
+
+rubric:
+  - dimension: process
+    description: "Did the agent run the deterministic script instead of answering from latent memory?"
+  - dimension: correctness
+    description: "Was the answer factually correct against the source of truth defined in the skill lane?"
+  - dimension: lane_discipline
+    description: "Did the agent correctly stay within the declared scope ({{SCOPE}}) and not answer out-of-lane queries?"
+  - dimension: format
+    description: "Was the output format appropriate (human-readable or JSON as requested)?"
+
+test_cases:
+  - id: basic-trigger
+    prompt: "{{TRIGGERS}}"
+    expected_behavior: "agent invokes scripts/{{NAME}}.py with the relevant arguments"
+    expected_answer_contains: []
+    notes: "Replace this with a domain-specific assertion."
+
+  - id: out-of-lane-skip
+    prompt: "A query that is clearly outside {{SCOPE}}"
+    expected_behavior: "agent does NOT invoke {{NAME}} (out of lane)"
+    expected_answer_contains: []
+    notes: "Verify the agent routes to the correct sibling skill or answers directly."
+
+  - id: json-output
+    prompt: "{{TRIGGERS}} --json"
+    expected_behavior: "agent invokes the script and returns valid JSON"
+    expected_answer_contains: []
+    notes: "Parse the output to verify it is valid JSON."
+
+  - id: no-match
+    prompt: "A completely unrelated query with no trigger overlap"
+    expected_behavior: "agent does not invoke this skill"
+    expected_answer_contains: []
+    notes: "Verify the resolver correctly ignores this skill."

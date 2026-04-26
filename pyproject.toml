@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "codex-skillify"
+version = "0.1.0"
+description = "Skillify pattern for OpenAI Codex CLI: every failure becomes a tested skill."
+readme = {text = "Skillify pattern for OpenAI Codex CLI: 10-step structural fix per failure.", content-type = "text/plain"}
+requires-python = ">=3.10"
+dependencies = [
+    "click>=8.1",
+    "pyyaml>=6.0",
+    "rich>=13.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.5",
+]
+llm = [
+    "openai>=1.40",
+]
+
+[project.scripts]
+skillify = "codex_skillify.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["codex_skillify"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "skills"]
+python_files = ["test_*.py"]
+addopts = "-q --tb=short --ignore=skills/_template"
+norecursedirs = ["_template", ".git", "__pycache__", "build", "dist"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

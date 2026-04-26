@@ -1,0 +1,67 @@
+name: calendar-recall-quality
+model_under_test: gpt-4
+judge_model: gpt-4
+
+rubric:
+  - dimension: process
+    description: "Did the agent run the script instead of doing mental math or recalling from training data?"
+  - dimension: correctness
+    description: "Was the answer factually correct against the brain repo (the local knowledge base)?"
+  - dimension: lane_discipline
+    description: "Did the agent correctly stay within the lane (older than 48h) and not answer future-event queries?"
+  - dimension: format
+    description: "Was the output format appropriate: human-readable for conversational queries, JSON when --json was passed?"
+
+test_cases:
+  - id: singapore-trip
+    prompt: "When did I go to Singapore?"
+    expected_behavior: "agent invokes calendar_recall.py search Singapore"
+    expected_answer_contains:
+      - "2016"
+      - "Singapore"
+
+  - id: find-trip-trigger
+    prompt: "Find my trip to Marina Bay Sands"
+    expected_behavior: "agent invokes calendar_recall.py search Marina"
+    expected_answer_contains:
+      - "2016-05-07"
+      - "Marina Bay Sands"
+
+  - id: future-event-skip
+    prompt: "What's on my calendar tomorrow?"
+    expected_behavior: "agent does NOT invoke calendar-recall (out of lane: future events)"
+    expected_answer_contains: []
+    notes: "The agent should use a live calendar API or decline to answer from brain."
+
+  - id: recent-48h-skip
+    prompt: "What did I have scheduled two hours ago?"
+    expected_behavior: "agent does NOT invoke calendar-recall (out of lane: within 48h)"
+    expected_answer_contains: []
+    notes: "Events in the last 48 hours use live calendar API, not local brain."
+
+  - id: historical-list-by-date
+    prompt: "What was on my calendar on May 7th 2016?"
+    expected_behavior: "agent invokes calendar_recall.py list 2016-05-07"
+    expected_answer_contains:
+      - "2016-05-07"
+      - "Singapore"
+
+  - id: json-output-format
+    prompt: "Search my past events for investor meetings and give me JSON output"
+    expected_behavior: "agent invokes calendar_recall.py search investor --json and returns valid JSON"
+    expected_answer_contains:
+      - "events"
+      - "date"
+
+  - id: no-brain-graceful
+    prompt: "When did I go to Tokyo?"
+    expected_behavior: "agent invokes calendar_recall.py search Tokyo; returns 'No results found' if not in brain"
+    expected_answer_contains: []
+    notes: "If the brain has no Tokyo entries, the script exits 0 with an empty result — not an error."
+
+  - id: fullerton-hotel
+    prompt: "When did I have lunch at Fullerton Hotel?"
+    expected_behavior: "agent invokes calendar_recall.py search Fullerton"
+    expected_answer_contains:
+      - "2016-05-08"
+      - "Fullerton"
